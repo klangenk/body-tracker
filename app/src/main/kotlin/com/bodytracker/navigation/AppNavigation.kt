@@ -40,6 +40,7 @@ import com.bodytracker.ui.home.HomeScreen
 import com.bodytracker.ui.home.HomeViewModel
 import com.bodytracker.ui.photos.PhotoGridScreen
 import com.bodytracker.ui.photos.PhotoViewerScreen
+import com.bodytracker.ui.settings.SettingsScreen
 
 private data class BottomNavItem(
     val route: String,
@@ -122,6 +123,12 @@ fun AppNavigation() {
                     viewModel = homeViewModel,
                     entryId = backStackEntry.arguments!!.getLong("id"),
                     onClose = { navController.popBackStack("photos", inclusive = false) }
+                )
+            }
+            composable("settings") {
+                SettingsScreen(
+                    onBack = { navController.popBackStack("home", inclusive = false) },
+                    modifier = Modifier.padding(innerPadding)
                 )
             }
             composable("camera") {

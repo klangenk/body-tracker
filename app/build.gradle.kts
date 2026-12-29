@@ -45,6 +45,7 @@ dependencies {
     // Core
     implementation(libs.core.ktx)
     implementation(libs.lifecycle.runtime.ktx)
+    implementation(libs.lifecycle.runtime.compose)
 
     // Compose
     implementation(platform(libs.compose.bom))
@@ -69,6 +70,11 @@ dependencies {
     implementation(libs.camerax.lifecycle)
     implementation(libs.camerax.view)
     implementation(libs.concurrent.futures)
+
+    // Health Connect
+    implementation(libs.health.connect)
+    // Health Connect only brings Guava at runtime, which hides ListenableFuture from CameraX code
+    implementation(libs.guava)
 
     // ExifInterface
     implementation(libs.exifinterface)

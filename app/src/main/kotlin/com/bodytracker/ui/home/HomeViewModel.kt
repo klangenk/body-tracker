@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.bodytracker.BodyTrackerApp
 import com.bodytracker.data.WeightEntry
 import com.bodytracker.data.WeightRepository
+import com.bodytracker.health.HealthConnectSync
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +17,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class HomeViewModel(private val repository: WeightRepository) : ViewModel() {
+class HomeViewModel(
+    private val repository: WeightRepository,
+    private val healthConnectSync: HealthConnectSync
+) : ViewModel() {
 
     val entries: StateFlow<List<WeightEntry>> = repository.allEntries
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -34,6 +38,8 @@ class HomeViewModel(private val repository: WeightRepository) : ViewModel() {
     private var prefilled = false
 
     init {
+        // Catches up on entries that couldn't be copied when they were saved
+        viewModelScope.launch { healthConnectSync.sync() }
         viewModelScope.launch {
             latestEntry.collect { entry ->
                 if (!prefilled && entry != null) {
@@ -68,6 +74,7 @@ class HomeViewModel(private val repository: WeightRepository) : ViewModel() {
         viewModelScope.launch {
             repository.saveEntry(_weightKg.value, _pendingPhotoPath.value)
             _pendingPhotoPath.value = null
+            healthConnectSync.sync()
         }
     }
 
@@ -79,7 +86,7 @@ class HomeViewModel(private val repository: WeightRepository) : ViewModel() {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as BodyTrackerApp
-                HomeViewModel(app.repository)
+                HomeViewModel(app.repository, app.healthConnectSync)
             }
         }
     }

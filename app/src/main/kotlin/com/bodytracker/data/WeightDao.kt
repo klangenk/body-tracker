@@ -15,6 +15,12 @@ interface WeightDao {
     @Query("SELECT * FROM weight_entries ORDER BY timestamp DESC LIMIT 1")
     fun getLatestEntry(): Flow<WeightEntry?>
 
+    @Query("SELECT * FROM weight_entries WHERE id > :id ORDER BY id")
+    suspend fun getEntriesAfter(id: Long): List<WeightEntry>
+
+    @Query("SELECT COUNT(*) FROM weight_entries WHERE id > :id")
+    suspend fun countEntriesAfter(id: Long): Int
+
     @Insert
     suspend fun insert(entry: WeightEntry)
 
