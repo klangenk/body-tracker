@@ -12,8 +12,10 @@ import androidx.compose.material.icons.automirrored.filled.ShowChart
 import androidx.compose.material.icons.automirrored.outlined.ShowChart
 import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.outlined.MonitorWeight
 import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -34,6 +36,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.bodytracker.data.BodySite
+import com.bodytracker.ui.body.BodyScreen
+import com.bodytracker.ui.body.BodySiteScreen
+import com.bodytracker.ui.body.BodyViewModel
+import com.bodytracker.ui.body.MeasureScreen
 import com.bodytracker.ui.camera.CameraScreen
 import com.bodytracker.ui.chart.ChartScreen
 import com.bodytracker.ui.home.HomeScreen
@@ -52,6 +59,7 @@ private data class BottomNavItem(
 private val bottomNavItems = listOf(
     BottomNavItem("home", "Weight", Icons.Outlined.MonitorWeight, Icons.Filled.MonitorWeight),
     BottomNavItem("chart", "Progress", Icons.AutoMirrored.Outlined.ShowChart, Icons.AutoMirrored.Filled.ShowChart),
+    BottomNavItem("body", "Body", Icons.Outlined.Straighten, Icons.Filled.Straighten),
     BottomNavItem("photos", "Photos", Icons.Outlined.PhotoLibrary, Icons.Filled.PhotoLibrary),
 )
 
@@ -59,6 +67,7 @@ private val bottomNavItems = listOf(
 fun AppNavigation() {
     val navController = rememberNavController()
     val homeViewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory)
+    val bodyViewModel: BodyViewModel = viewModel(factory = BodyViewModel.Factory)
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
 
@@ -123,6 +132,31 @@ fun AppNavigation() {
                     viewModel = homeViewModel,
                     entryId = backStackEntry.arguments!!.getLong("id"),
                     onClose = { navController.popBackStack("photos", inclusive = false) }
+                )
+            }
+            composable("body") {
+                BodyScreen(
+                    viewModel = bodyViewModel,
+                    onMeasure = { navController.navigate("measure") },
+                    onOpenSite = { navController.navigate("body/${it.key}") },
+                    modifier = Modifier.padding(innerPadding)
+                )
+            }
+            composable("body/{site}") { backStackEntry ->
+                BodySite.fromKey(backStackEntry.arguments?.getString("site"))?.let { site ->
+                    BodySiteScreen(
+                        viewModel = bodyViewModel,
+                        site = site,
+                        onBack = { navController.popBackStack("body", inclusive = false) },
+                        modifier = Modifier.padding(innerPadding)
+                    )
+                }
+            }
+            composable("measure") {
+                MeasureScreen(
+                    bodyViewModel = bodyViewModel,
+                    onBack = { navController.popBackStack("body", inclusive = false) },
+                    modifier = Modifier.padding(innerPadding)
                 )
             }
             composable("settings") {

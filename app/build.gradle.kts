@@ -79,4 +79,5 @@ dependencies {
     // ExifInterface
     implementation(libs.exifinterface)
 
+    testImplementation(libs.junit)
 }

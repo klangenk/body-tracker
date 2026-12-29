@@ -48,20 +48,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.bodytracker.data.WeightEntry
+import com.bodytracker.ui.common.BigReadout
 import com.bodytracker.ui.common.ScreenTitle
 import com.bodytracker.ui.common.formatChange
 import com.bodytracker.ui.common.formatDate
@@ -118,7 +115,7 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                WeightReadout(weightKg)
+                BigReadout(formatNumber(weightKg), "kg")
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = comparisonText(weightKg, latestEntry),
@@ -164,40 +161,9 @@ fun HomeScreen(
 
 private fun comparisonText(weightKg: Float, latest: WeightEntry?): String {
     if (latest == null) return "Your first entry"
-    val change = formatChange(from = latest.weightKg, to = weightKg)
+    val change = formatChange(from = latest.weightKg, to = weightKg, unit = "kg")
         ?: return "Same as on ${formatDate(latest.timestamp)}"
     return "$change since ${formatDate(latest.timestamp)}"
-}
-
-@Composable
-private fun WeightReadout(weightKg: Float) {
-    // Sized in dp: already display-sized, and larger font scales would push it off screen
-    val numberSize = with(LocalDensity.current) { 88.dp.toSp() }
-    val unitSize = with(LocalDensity.current) { 24.dp.toSp() }
-
-    Row {
-        Text(
-            text = formatNumber(weightKg),
-            style = TextStyle(
-                fontSize = numberSize,
-                lineHeight = numberSize,
-                fontWeight = FontWeight.Medium,
-                letterSpacing = (-2).sp,
-                fontFeatureSettings = "tnum"
-            ),
-            color = MaterialTheme.colorScheme.onBackground,
-            maxLines = 1,
-            modifier = Modifier.alignByBaseline()
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(
-            text = "kg",
-            fontSize = unitSize,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.alignByBaseline()
-        )
-    }
 }
 
 /**
