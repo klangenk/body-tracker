@@ -45,6 +45,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.exifinterface.media.ExifInterface
 import com.bodytracker.data.WeightEntry
@@ -61,12 +63,28 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private suspend fun loadBitmap(path: String): ImageBitmap? = withContext(Dispatchers.IO) {
-    val raw = BitmapFactory.decodeFile(path) ?: return@withContext null
+/**
+ * Loads a photo upright. With [minSize] it is decoded at the smallest power-of-two
+ * reduction that still covers that size, instead of at full resolution.
+ */
+private suspend fun loadBitmap(path: String, minSize: IntSize? = null): ImageBitmap? = withContext(Dispatchers.IO) {
+    val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeFile(path, options)
+    if (options.outWidth <= 0) return@withContext null  // missing or unreadable file
+
     val exif = ExifInterface(path)
     val orientation = exif.getAttributeInt(
         ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL
     )
+    options.inJustDecodeBounds = false
+    if (minSize != null) {
+        val swapped = orientation in ExifInterface.ORIENTATION_TRANSPOSE..ExifInterface.ORIENTATION_ROTATE_270
+        val width = if (swapped) options.outHeight else options.outWidth
+        val height = if (swapped) options.outWidth else options.outHeight
+        options.inSampleSize = sampleSize(width, height, minSize)
+    }
+    val raw = BitmapFactory.decodeFile(path, options) ?: return@withContext null
+
     val matrix = Matrix()
     when (orientation) {
         ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
@@ -80,6 +98,12 @@ private suspend fun loadBitmap(path: String): ImageBitmap? = withContext(Dispatc
     val rotated = android.graphics.Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, matrix, true)
     if (rotated !== raw) raw.recycle()
     rotated.asImageBitmap()
+}
+
+private fun sampleSize(width: Int, height: Int, minSize: IntSize): Int {
+    var sample = 1
+    while (width / (sample * 2) >= minSize.width && height / (sample * 2) >= minSize.height) sample *= 2
+    return sample
 }
 
 private val gridDateFormat = SimpleDateFormat("dd.MM", Locale.getDefault())
@@ -127,11 +151,15 @@ fun PhotoGridScreen(
 private fun GridImage(entry: WeightEntry, onClick: () -> Unit) {
     val path = entry.photoPath ?: return
     var bitmap by remember(path) { mutableStateOf<ImageBitmap?>(null) }
-    LaunchedEffect(path) { bitmap = loadBitmap(path) }
+    var tileSize by remember { mutableStateOf(IntSize.Zero) }
+    LaunchedEffect(path, tileSize) {
+        if (tileSize != IntSize.Zero) bitmap = loadBitmap(path, tileSize)
+    }
 
     Box(
         modifier = Modifier
             .aspectRatio(3f / 4f)
+            .onSizeChanged { tileSize = it }
             .clip(MaterialTheme.shapes.small)
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .clickable(onClick = onClick)
