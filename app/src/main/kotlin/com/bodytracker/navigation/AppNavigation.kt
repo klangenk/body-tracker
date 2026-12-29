@@ -1,12 +1,21 @@
 package com.bodytracker.navigation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.Photo
-import androidx.compose.material.icons.filled.ShowChart
+import androidx.compose.material.icons.automirrored.filled.ShowChart
+import androidx.compose.material.icons.automirrored.outlined.ShowChart
+import androidx.compose.material.icons.filled.MonitorWeight
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.outlined.MonitorWeight
+import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -14,26 +23,35 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.bodytracker.ui.camera.CameraScreen
 import com.bodytracker.ui.chart.ChartScreen
 import com.bodytracker.ui.home.HomeScreen
 import com.bodytracker.ui.home.HomeViewModel
 import com.bodytracker.ui.photos.PhotoGridScreen
+import com.bodytracker.ui.photos.PhotoViewerScreen
 
-private data class BottomNavItem(val route: String, val label: String, val icon: ImageVector)
+private data class BottomNavItem(
+    val route: String,
+    val label: String,
+    val icon: ImageVector,
+    val selectedIcon: ImageVector
+)
 
 private val bottomNavItems = listOf(
-    BottomNavItem("home", "Weight", Icons.Default.FitnessCenter),
-    BottomNavItem("chart", "Chart", Icons.Default.ShowChart),
-    BottomNavItem("photos", "Photos", Icons.Default.Photo),
+    BottomNavItem("home", "Weight", Icons.Outlined.MonitorWeight, Icons.Filled.MonitorWeight),
+    BottomNavItem("chart", "Progress", Icons.AutoMirrored.Outlined.ShowChart, Icons.AutoMirrored.Filled.ShowChart),
+    BottomNavItem("photos", "Photos", Icons.Outlined.PhotoLibrary, Icons.Filled.PhotoLibrary),
 )
 
 @Composable
@@ -46,14 +64,18 @@ fun AppNavigation() {
     val showBottomBar = currentDestination?.route in bottomNavItems.map { it.route }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             if (showBottomBar) {
                 NavigationBar {
                     bottomNavItems.forEach { item ->
+                        val selected = currentDestination?.hierarchy?.any { it.route == item.route } == true
                         NavigationBarItem(
-                            icon = { Icon(item.icon, contentDescription = item.label) },
+                            icon = {
+                                Icon(if (selected) item.selectedIcon else item.icon, contentDescription = null)
+                            },
                             label = { Text(item.label) },
-                            selected = currentDestination?.hierarchy?.any { it.route == item.route } == true,
+                            selected = selected,
                             onClick = {
                                 navController.navigate(item.route) {
                                     popUpTo(navController.graph.findStartDestination().id) {
@@ -72,26 +94,48 @@ fun AppNavigation() {
         NavHost(
             navController = navController,
             startDestination = "home",
-            modifier = Modifier.padding(innerPadding)
+            enterTransition = { fadeIn(tween(200)) },
+            exitTransition = { fadeOut(tween(200)) }
         ) {
             composable("home") {
-                HomeScreen(navController = navController, viewModel = homeViewModel)
+                HomeScreen(
+                    navController = navController,
+                    viewModel = homeViewModel,
+                    modifier = Modifier.padding(innerPadding)
+                )
             }
             composable("chart") {
-                ChartScreen(viewModel = homeViewModel)
+                ChartScreen(viewModel = homeViewModel, modifier = Modifier.padding(innerPadding))
             }
             composable("photos") {
-                PhotoGridScreen(viewModel = homeViewModel)
+                PhotoGridScreen(
+                    viewModel = homeViewModel,
+                    onOpenPhoto = { navController.navigate("photo/${it.id}") },
+                    modifier = Modifier.padding(innerPadding)
+                )
+            }
+            composable(
+                "photo/{id}",
+                arguments = listOf(navArgument("id") { type = NavType.LongType })
+            ) { backStackEntry ->
+                PhotoViewerScreen(
+                    viewModel = homeViewModel,
+                    entryId = backStackEntry.arguments!!.getLong("id"),
+                    onClose = { navController.popBackStack("photos", inclusive = false) }
+                )
             }
             composable("camera") {
-                CameraScreen(
-                    onSave = { path ->
-                        homeViewModel.setPendingPhoto(path)
-                        homeViewModel.saveEntry()
-                        navController.popBackStack()
-                    },
-                    onBack = { navController.popBackStack() }
-                )
+                // Black behind the system bars; the preview keeps its size between them
+                Box(Modifier.fillMaxSize().background(Color.Black).padding(innerPadding)) {
+                    CameraScreen(
+                        onSave = { path ->
+                            homeViewModel.setPendingPhoto(path)
+                            homeViewModel.saveEntry()
+                            navController.popBackStack()
+                        },
+                        onBack = { navController.popBackStack() }
+                    )
+                }
             }
         }
     }

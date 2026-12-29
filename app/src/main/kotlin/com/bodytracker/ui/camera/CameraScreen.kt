@@ -13,12 +13,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
@@ -36,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -44,9 +42,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import com.bodytracker.ui.common.LightSystemBarIcons
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.io.File
 import kotlin.coroutines.resume
@@ -93,7 +91,9 @@ fun CameraScreen(onSave: (String) -> Unit, onBack: () -> Unit) {
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+    LightSystemBarIcons()
+
+    Box(modifier = Modifier.fillMaxSize().clipToBounds().background(Color.Black)) {
         // Camera preview
         AndroidView(
             factory = { previewView },
@@ -108,8 +108,7 @@ fun CameraScreen(onSave: (String) -> Unit, onBack: () -> Unit) {
             onClick = onBack,
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .statusBarsPadding()
-                .padding(8.dp)
+                .padding(12.dp)
                 .clip(CircleShape)
                 .background(Color.Black.copy(alpha = 0.4f))
         ) {
@@ -124,12 +123,11 @@ fun CameraScreen(onSave: (String) -> Unit, onBack: () -> Unit) {
         Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
-                .padding(bottom = 40.dp)
+                .padding(bottom = 24.dp)
         ) {
             if (isCapturing) {
                 CircularProgressIndicator(
-                    modifier = Modifier.size(72.dp),
+                    modifier = Modifier.size(56.dp),
                     color = Color.White
                 )
             } else {
@@ -146,10 +144,10 @@ fun CameraScreen(onSave: (String) -> Unit, onBack: () -> Unit) {
                             )
                         }
                     },
-                    modifier = Modifier.padding(horizontal = 32.dp).fillMaxWidth().height(60.dp),
-                    shape = RoundedCornerShape(12.dp)
+                    modifier = Modifier.padding(horizontal = 24.dp).fillMaxWidth().height(56.dp),
+                    shape = MaterialTheme.shapes.medium
                 ) {
-                    Text("Save", fontSize = 18.sp)
+                    Text("Save", style = MaterialTheme.typography.labelLarge)
                 }
             }
         }
@@ -193,13 +191,13 @@ private suspend fun Context.getCameraProvider(): ProcessCameraProvider =
 
 @Composable
 private fun BodySilhouetteOverlay() {
-    val overlayColor = Color.White.copy(alpha = 0.4f)
+    val overlayColor = Color.White.copy(alpha = 0.55f)
     Canvas(modifier = Modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
         val cx = w / 2f
         val strokeStyle = Stroke(
-            width = 2.5f,
+            width = 2.dp.toPx(),
             cap = StrokeCap.Round,
             join = StrokeJoin.Round
         )

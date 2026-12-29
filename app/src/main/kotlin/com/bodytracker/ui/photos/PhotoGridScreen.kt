@@ -8,16 +8,20 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -34,17 +38,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.exifinterface.media.ExifInterface
 import com.bodytracker.data.WeightEntry
+import com.bodytracker.ui.common.EmptyState
+import com.bodytracker.ui.common.LightSystemBarIcons
+import com.bodytracker.ui.common.ScreenTitle
+import com.bodytracker.ui.common.formatDate
+import com.bodytracker.ui.common.formatDateTime
+import com.bodytracker.ui.common.formatWeight
 import com.bodytracker.ui.home.HomeViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -73,54 +82,43 @@ private suspend fun loadBitmap(path: String): ImageBitmap? = withContext(Dispatc
     rotated.asImageBitmap()
 }
 
-private val dateFormat = SimpleDateFormat("dd.MM", Locale.getDefault())
+private val gridDateFormat = SimpleDateFormat("dd.MM", Locale.getDefault())
 
 @Composable
-fun PhotoGridScreen(viewModel: HomeViewModel) {
+fun PhotoGridScreen(
+    viewModel: HomeViewModel,
+    onOpenPhoto: (WeightEntry) -> Unit,
+    modifier: Modifier = Modifier
+) {
     val entries by viewModel.entries.collectAsState()
     val photoEntries = remember(entries) {
         entries.filter { it.photoPath != null }
     }
-    var fullScreenPath by remember { mutableStateOf<String?>(null) }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-    ) {
+    Column(modifier = modifier.fillMaxSize()) {
+        ScreenTitle("Photos", Modifier.padding(horizontal = 24.dp))
+
         if (photoEntries.isEmpty()) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "No photos yet",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            EmptyState(
+                icon = Icons.Outlined.PhotoLibrary,
+                title = "No photos yet",
+                text = "Photos you take with an entry are stored privately in this app."
+            )
         } else {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
-                contentPadding = PaddingValues(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxSize()
             ) {
                 items(photoEntries, key = { it.id }) { entry ->
                     GridImage(
                         entry = entry,
-                        onClick = { fullScreenPath = entry.photoPath }
+                        onClick = { onOpenPhoto(entry) }
                     )
                 }
             }
-        }
-
-        if (fullScreenPath != null) {
-            FullScreenImage(
-                path = fullScreenPath!!,
-                onDismiss = { fullScreenPath = null }
-            )
         }
     }
 }
@@ -133,40 +131,46 @@ private fun GridImage(entry: WeightEntry, onClick: () -> Unit) {
 
     Box(
         modifier = Modifier
-            .aspectRatio(1f)
-            .clip(RoundedCornerShape(8.dp))
+            .aspectRatio(3f / 4f)
+            .clip(MaterialTheme.shapes.small)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
             .clickable(onClick = onClick)
     ) {
-        if (bitmap != null) {
+        bitmap?.let {
             Image(
-                bitmap = bitmap!!,
-                contentDescription = null,
+                bitmap = it,
+                contentDescription = "Photo from ${formatDate(entry.timestamp)}",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )
-        } else {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-            )
         }
         Text(
-            text = dateFormat.format(Date(entry.timestamp)),
+            text = gridDateFormat.format(Date(entry.timestamp)),
             color = Color.White,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Medium,
+            style = MaterialTheme.typography.labelMedium,
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(4.dp)
-                .background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(4.dp))
-                .padding(horizontal = 4.dp, vertical = 2.dp)
+                .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.65f)))
+                )
+                .padding(start = 8.dp, end = 8.dp, top = 20.dp, bottom = 6.dp)
         )
     }
 }
 
 @Composable
-private fun FullScreenImage(path: String, onDismiss: () -> Unit) {
+fun PhotoViewerScreen(viewModel: HomeViewModel, entryId: Long, onClose: () -> Unit) {
+    LightSystemBarIcons()
+
+    val entries by viewModel.entries.collectAsState()
+    val entry = entries.find { it.id == entryId }
+    val path = entry?.photoPath
+    if (path == null) {
+        Box(Modifier.fillMaxSize().background(Color.Black))
+        return
+    }
+
     var bitmap by remember(path) { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(path) { bitmap = loadBitmap(path) }
 
@@ -203,18 +207,32 @@ private fun FullScreenImage(path: String, onDismiss: () -> Unit) {
                     )
             )
         }
-        IconButton(
-            onClick = {
-                scale = 1f
-                offset = Offset.Zero
-                onDismiss()
-            },
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(8.dp)
-                .background(Color.Black.copy(alpha = 0.4f), RoundedCornerShape(50))
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.65f), Color.Transparent))
+                )
+                .statusBarsPadding()
+                .padding(start = 24.dp, end = 12.dp, top = 8.dp, bottom = 24.dp)
         ) {
-            Icon(Icons.Default.Close, contentDescription = "Close", tint = Color.White)
+            Column(Modifier.weight(1f)) {
+                Text(
+                    formatWeight(entry.weightKg),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Color.White
+                )
+                Text(
+                    formatDateTime(entry.timestamp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White.copy(alpha = 0.8f)
+                )
+            }
+            IconButton(onClick = onClose) {
+                Icon(Icons.Default.Close, contentDescription = "Close", tint = Color.White)
+            }
         }
     }
 }
