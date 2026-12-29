@@ -29,11 +29,13 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import com.bodytracker.R
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -59,7 +61,7 @@ fun ValueChartCard(points: List<ValuePoint>, unit: String) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = if (selected == null) "Current" else formatDate(shown.timestamp),
+                        text = if (selected == null) stringResource(R.string.current) else formatDate(shown.timestamp),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -70,12 +72,12 @@ fun ValueChartCard(points: List<ValuePoint>, unit: String) {
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = "Since ${formatDate(first.timestamp)}",
+                        text = stringResource(R.string.since, formatDate(first.timestamp)),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = formatChange(first.value, shown.value, unit) ?: "No change",
+                        text = formatChange(first.value, shown.value, unit) ?: stringResource(R.string.no_change),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.padding(bottom = 6.dp)
                     )
@@ -132,13 +134,16 @@ private fun ValueChart(
         return points.minBy { abs(fraction(it) - touched) }
     }
 
+    val description = stringResource(
+        R.string.chart_description,
+        formatDate(points.first().timestamp),
+        formatDate(points.last().timestamp),
+        formatValue(points.first().value, unit),
+        formatValue(points.last().value, unit)
+    )
     Canvas(
         modifier = modifier
-            .semantics {
-                contentDescription = "Chart from ${formatDate(points.first().timestamp)} to " +
-                    "${formatDate(points.last().timestamp)}: " +
-                    "${formatValue(points.first().value, unit)} to ${formatValue(points.last().value, unit)}"
-            }
+            .semantics { contentDescription = description }
             .pointerInput(points, gutterPx) {
                 val left = gutterPx + 12.dp.toPx()
                 val right = 6.dp.toPx()
@@ -261,7 +266,7 @@ fun HistoryRow(
                 }
                 if (previous != null) {
                     Text(
-                        formatChange(previous.value, point.value, unit) ?: "No change",
+                        formatChange(previous.value, point.value, unit) ?: stringResource(R.string.no_change),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

@@ -48,6 +48,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.onClick
@@ -57,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.bodytracker.R
 import com.bodytracker.data.WeightEntry
 import com.bodytracker.ui.common.BigReadout
 import com.bodytracker.ui.common.ScreenTitle
@@ -98,14 +100,14 @@ fun HomeScreen(
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                ScreenTitle("Weight", Modifier.weight(1f))
+                ScreenTitle(stringResource(R.string.weight), Modifier.weight(1f))
                 IconButton(
                     onClick = { navController.navigate("settings") },
                     modifier = Modifier.offset(x = 12.dp)  // icon, not touch area, on the margin
                 ) {
                     Icon(
                         Icons.Outlined.Settings,
-                        contentDescription = "Settings",
+                        contentDescription = stringResource(R.string.settings),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -115,7 +117,7 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                BigReadout(formatNumber(weightKg), "kg")
+                BigReadout(formatNumber(weightKg), stringResource(R.string.unit_kg))
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = comparisonText(weightKg, latestEntry),
@@ -126,13 +128,13 @@ fun HomeScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                     StepButton(
                         icon               = Icons.Default.Remove,
-                        contentDescription = "Decrease",
+                        contentDescription = stringResource(R.string.decrease),
                         enabled            = weightKg > WEIGHT_MIN,
                         onAction           = viewModel::decrementWeight
                     )
                     StepButton(
                         icon               = Icons.Default.Add,
-                        contentDescription = "Increase",
+                        contentDescription = stringResource(R.string.increase),
                         enabled            = weightKg < WEIGHT_MAX,
                         onAction           = viewModel::incrementWeight
                     )
@@ -147,7 +149,7 @@ fun HomeScreen(
                     .height(56.dp),
                 shape = MaterialTheme.shapes.medium
             ) {
-                Text("Next", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.next), style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.width(8.dp))
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowForward,
@@ -159,11 +161,12 @@ fun HomeScreen(
     }
 }
 
+@Composable
 private fun comparisonText(weightKg: Float, latest: WeightEntry?): String {
-    if (latest == null) return "Your first entry"
-    val change = formatChange(from = latest.weightKg, to = weightKg, unit = "kg")
-        ?: return "Same as on ${formatDate(latest.timestamp)}"
-    return "$change since ${formatDate(latest.timestamp)}"
+    if (latest == null) return stringResource(R.string.first_entry)
+    val change = formatChange(from = latest.weightKg, to = weightKg, unit = stringResource(R.string.unit_kg))
+        ?: return stringResource(R.string.same_as_on, formatDate(latest.timestamp))
+    return stringResource(R.string.change_since, change, formatDate(latest.timestamp))
 }
 
 /**

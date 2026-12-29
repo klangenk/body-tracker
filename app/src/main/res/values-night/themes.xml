@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Base theme — Compose handles all Material3 theming at runtime -->
-    <style name="Theme.BodyTracker" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/app_background</item>
-    </style>
-</resources>

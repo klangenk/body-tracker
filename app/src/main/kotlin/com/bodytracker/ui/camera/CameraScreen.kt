@@ -36,13 +36,15 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import com.bodytracker.R
 import com.bodytracker.ui.common.LightSystemBarIcons
-import kotlinx.coroutines.suspendCancellableCoroutine
 import java.io.File
 import kotlin.coroutines.resume
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 @Composable
 fun CameraScreen(onSave: (String) -> Unit, onBack: () -> Unit) {
@@ -109,7 +111,7 @@ fun CameraScreen(onSave: (String) -> Unit, onBack: () -> Unit) {
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Back",
+                contentDescription = stringResource(R.string.back),
                 tint = Color.White
             )
         }
@@ -142,7 +144,7 @@ fun CameraScreen(onSave: (String) -> Unit, onBack: () -> Unit) {
                     modifier = Modifier.padding(horizontal = 24.dp).fillMaxWidth().height(56.dp),
                     shape = MaterialTheme.shapes.medium
                 ) {
-                    Text("Save", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.save), style = MaterialTheme.typography.labelLarge)
                 }
             }
         }

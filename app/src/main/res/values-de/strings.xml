@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Navigation and shared -->
+    <string name="weight">Gewicht</string>
+    <string name="progress">Verlauf</string>
+    <string name="body">Maße</string>
+    <string name="photos">Fotos</string>
+    <string name="settings">Einstellungen</string>
+    <string name="back">Zurück</string>
+    <string name="close">Schließen</string>
+    <string name="save">Speichern</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="undo">Rückgängig</string>
+    <string name="done">Fertig</string>
+    <string name="same_as_on">Wie am %1$s</string>
+    <string name="change_since">%1$s seit dem %2$s</string>
+    <string name="no_change">Unverändert</string>
+
+    <!-- Weight -->
+    <string name="decrease">Verringern</string>
+    <string name="increase">Erhöhen</string>
+    <string name="next">Weiter</string>
+    <string name="first_entry">Dein erster Eintrag</string>
+
+    <!-- Progress and charts -->
+    <string name="no_chart_title">Noch kein Diagramm</string>
+    <string name="no_chart_text">Dein Verlauf erscheint hier, sobald du zwei Einträge hast.</string>
+    <string name="history">Einträge</string>
+    <string name="current">Aktuell</string>
+    <string name="since">Seit %1$s</string>
+    <string name="chart_description">Diagramm vom %1$s bis %2$s: %3$s bis %4$s</string>
+
+    <!-- Photos -->
+    <string name="no_photos_title">Noch keine Fotos</string>
+    <string name="no_photos_text">Fotos, die du zu einem Eintrag machst, bleiben privat in dieser App.</string>
+    <string name="photo_from">Foto vom %1$s</string>
+
+    <!-- Body measurements -->
+    <string name="site_chest">Brust</string>
+    <string name="site_upper_arm">Oberarm</string>
+    <string name="site_waist">Taille</string>
+    <string name="site_hips">Hüfte</string>
+    <string name="site_thigh">Oberschenkel</string>
+    <string name="measure">Messen</string>
+    <string name="not_measured">Noch nicht gemessen</string>
+    <string name="site_saved">%1$s gespeichert: %2$s</string>
+    <string name="saved">Gespeichert</string>
+    <string name="enter_manually">Von Hand eingeben</string>
+    <string name="last_measured">Zuletzt: %1$s am %2$s</string>
+    <string name="length_out_of_range">Nicht gespeichert: Die Länge muss zwischen 10 und 300 cm liegen.</string>
+    <string name="length_range">Zwischen 10 und 300 cm</string>
+    <string name="all_measured">Alles gemessen</string>
+    <string name="measure_again_hint">Tippe auf eine Körperstelle, um sie neu zu messen.</string>
+
+    <!-- RENPHO tape measure -->
+    <string name="tape_unsupported_device">Dieses Gerät kann sich nicht mit einem Maßband verbinden. Gib deine Werte von Hand ein.</string>
+    <string name="tape_permission_denied">Body Tracker darf keine Geräte in der Nähe finden. Das kannst du in den Systemeinstellungen ändern.</string>
+    <string name="tape_offer">Übernimm Werte direkt von deinem RENPHO-Maßband.</string>
+    <string name="tape_connect">Verbinden</string>
+    <string name="tape_bluetooth_off">Bluetooth ist aus.</string>
+    <string name="tape_bluetooth_turn_on">Einschalten</string>
+    <string name="tape_connecting">Verbindung zum Maßband wird hergestellt…</string>
+    <string name="tape_incompatible">Dieses Maßband wird nicht unterstützt. Gib deine Werte von Hand ein.</string>
+    <string name="tape_length_mode">Das Band misst im Längenmodus. Wenn du den Haltestift benutzt, halte M am Band gedrückt, damit seine 2,2 cm mitzählen.</string>
+    <string name="tape_connected">Maßband verbunden. Drücke die Speichertaste am Band, um zu speichern.</string>
+    <string name="tape_searching">Maßband wird gesucht. Schalte es ein und schließe die RENPHO-App.</string>
+
+    <!-- Settings -->
+    <string name="language">Sprache</string>
+    <string name="language_system">Systemsprache</string>
+    <string name="health_connect_text">Teile dein Gewicht mit Google Health und anderen Apps. Fotos bleiben in Body Tracker.</string>
+    <string name="health_connect_open">Health Connect öffnen</string>
+    <string name="health_connect_needs_install">Installiere oder aktualisiere dafür Health Connect im Play Store.</string>
+    <string name="health_connect_unsupported">Health Connect ist auf diesem Gerät nicht verfügbar.</string>
+    <string name="health_connect_permission">Die Berechtigung fehlt. Erlaube Body Tracker in Health Connect, das Gewicht zu schreiben, und schalte das hier dann wieder ein.</string>
+    <string name="health_connect_all_shared">Alle Einträge sind geteilt.</string>
+    <plurals name="health_connect_pending">
+        <item quantity="one">%1$d Eintrag wartet noch auf die Übertragung.</item>
+        <item quantity="other">%1$d Einträge warten noch auf die Übertragung.</item>
+    </plurals>
+
+    <!-- Shown by Health Connect as the privacy policy -->
+    <string name="privacy_title">Deine Gesundheitsdaten</string>
+    <string name="privacy_text">Body Tracker überträgt die Gewichte, die du einträgst, mit Datum und Uhrzeit an Health Connect. Apps, denen du es dort erlaubst, zum Beispiel Google Health, können sie dann lesen.\n\nBody Tracker liest nichts aus Health Connect. Deine Fotos und Körpermaße werden nie geteilt und bleiben in der App.\n\nDu kannst das jederzeit in den Einstellungen von Body Tracker oder in Health Connect beenden. Bereits übertragene Gewichte kannst du in Health Connect löschen.</string>
+</resources>

@@ -46,22 +46,22 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.exifinterface.media.ExifInterface
+import com.bodytracker.R
 import com.bodytracker.data.WeightEntry
 import com.bodytracker.ui.common.EmptyState
 import com.bodytracker.ui.common.LightSystemBarIcons
 import com.bodytracker.ui.common.ScreenTitle
 import com.bodytracker.ui.common.formatDate
 import com.bodytracker.ui.common.formatDateTime
-import com.bodytracker.ui.common.formatWeight
+import com.bodytracker.ui.common.formatDayMonth
+import com.bodytracker.ui.common.formatValue
 import com.bodytracker.ui.home.HomeViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 /**
  * Loads a photo upright. With [minSize] it is decoded at the smallest power-of-two
@@ -106,8 +106,6 @@ private fun sampleSize(width: Int, height: Int, minSize: IntSize): Int {
     return sample
 }
 
-private val gridDateFormat = SimpleDateFormat("dd.MM", Locale.getDefault())
-
 @Composable
 fun PhotoGridScreen(
     viewModel: HomeViewModel,
@@ -120,13 +118,13 @@ fun PhotoGridScreen(
     }
 
     Column(modifier = modifier.fillMaxSize()) {
-        ScreenTitle("Photos", Modifier.padding(horizontal = 24.dp))
+        ScreenTitle(stringResource(R.string.photos), Modifier.padding(horizontal = 24.dp))
 
         if (photoEntries.isEmpty()) {
             EmptyState(
                 icon = Icons.Outlined.PhotoLibrary,
-                title = "No photos yet",
-                text = "Photos you take with an entry are stored privately in this app."
+                title = stringResource(R.string.no_photos_title),
+                text = stringResource(R.string.no_photos_text)
             )
         } else {
             LazyVerticalGrid(
@@ -167,13 +165,13 @@ private fun GridImage(entry: WeightEntry, onClick: () -> Unit) {
         bitmap?.let {
             Image(
                 bitmap = it,
-                contentDescription = "Photo from ${formatDate(entry.timestamp)}",
+                contentDescription = stringResource(R.string.photo_from, formatDate(entry.timestamp)),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )
         }
         Text(
-            text = gridDateFormat.format(Date(entry.timestamp)),
+            text = formatDayMonth(entry.timestamp),
             color = Color.White,
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier
@@ -248,7 +246,7 @@ fun PhotoViewerScreen(viewModel: HomeViewModel, entryId: Long, onClose: () -> Un
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    formatWeight(entry.weightKg),
+                    formatValue(entry.weightKg, stringResource(R.string.unit_kg)),
                     style = MaterialTheme.typography.titleMedium,
                     color = Color.White
                 )
@@ -259,7 +257,7 @@ fun PhotoViewerScreen(viewModel: HomeViewModel, entryId: Long, onClose: () -> Un
                 )
             }
             IconButton(onClick = onClose) {
-                Icon(Icons.Default.Close, contentDescription = "Close", tint = Color.White)
+                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close), tint = Color.White)
             }
         }
     }

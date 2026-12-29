@@ -1,4 +1,93 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Body Tracker</string>
+    <string name="app_name" translatable="false">Body Tracker</string>
+    <string name="health_connect" translatable="false">Health Connect</string>
+    <string name="unit_kg" translatable="false">kg</string>
+    <string name="unit_cm" translatable="false">cm</string>
+    <!-- Languages are listed in their own language -->
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_german" translatable="false">Deutsch</string>
+
+    <!-- Navigation and shared -->
+    <string name="weight">Weight</string>
+    <string name="progress">Progress</string>
+    <string name="body">Body</string>
+    <string name="photos">Photos</string>
+    <string name="settings">Settings</string>
+    <string name="back">Back</string>
+    <string name="close">Close</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="undo">Undo</string>
+    <string name="done">Done</string>
+    <string name="same_as_on">Same as on %1$s</string>
+    <string name="change_since">%1$s since %2$s</string>
+    <string name="no_change">No change</string>
+
+    <!-- Weight -->
+    <string name="decrease">Decrease</string>
+    <string name="increase">Increase</string>
+    <string name="next">Next</string>
+    <string name="first_entry">Your first entry</string>
+
+    <!-- Progress and charts -->
+    <string name="no_chart_title">No chart yet</string>
+    <string name="no_chart_text">Your progress appears here once you have two entries.</string>
+    <string name="history">History</string>
+    <string name="current">Current</string>
+    <string name="since">Since %1$s</string>
+    <string name="chart_description">Chart from %1$s to %2$s: %3$s to %4$s</string>
+
+    <!-- Photos -->
+    <string name="no_photos_title">No photos yet</string>
+    <string name="no_photos_text">Photos you take with an entry are stored privately in this app.</string>
+    <string name="photo_from">Photo from %1$s</string>
+
+    <!-- Body measurements -->
+    <string name="site_chest">Chest</string>
+    <string name="site_upper_arm">Upper arm</string>
+    <string name="site_waist">Waist</string>
+    <string name="site_hips">Hips</string>
+    <string name="site_thigh">Thigh</string>
+    <string name="measure">Measure</string>
+    <string name="not_measured">Not measured yet</string>
+    <string name="site_saved">%1$s saved: %2$s</string>
+    <string name="saved">Saved</string>
+    <string name="enter_manually">Enter manually</string>
+    <string name="last_measured">Last: %1$s on %2$s</string>
+    <string name="length_out_of_range">Not saved: the length must be between 10 and 300 cm.</string>
+    <string name="length_range">Between 10 and 300 cm</string>
+    <string name="all_measured">All measured</string>
+    <string name="measure_again_hint">Tap a body part to measure it again.</string>
+
+    <!-- RENPHO tape measure -->
+    <string name="tape_unsupported_device">This device can\'t connect to a tape. Enter your values by hand.</string>
+    <string name="tape_permission_denied">Body Tracker isn\'t allowed to find nearby devices. You can change that in the system settings.</string>
+    <string name="tape_offer">Take over values from your RENPHO tape measure.</string>
+    <string name="tape_connect">Connect</string>
+    <string name="tape_bluetooth_off">Bluetooth is off.</string>
+    <string name="tape_bluetooth_turn_on">Turn on</string>
+    <string name="tape_connecting">Connecting to the tape…</string>
+    <string name="tape_incompatible">This tape isn\'t supported. Enter your values by hand.</string>
+    <string name="tape_length_mode">Tape is in length mode. If you use its locking pin, hold M on the tape to add the pin\'s 2.2 cm.</string>
+    <string name="tape_connected">Tape connected. Press its save button to save.</string>
+    <string name="tape_searching">Looking for your tape. Switch it on and close the RENPHO app.</string>
+
+    <!-- Settings -->
+    <string name="language">Language</string>
+    <string name="language_system">System default</string>
+    <string name="health_connect_text">Share your weight with Google Health and other apps. Photos stay in Body Tracker.</string>
+    <string name="health_connect_open">Open Health Connect</string>
+    <string name="health_connect_needs_install">Install or update Health Connect from the Play Store to use this.</string>
+    <string name="health_connect_unsupported">Health Connect isn\'t available on this device.</string>
+    <string name="health_connect_permission">Permission is missing. Allow Body Tracker to write weight in Health Connect, then switch this on again.</string>
+    <string name="health_connect_all_shared">All entries are shared.</string>
+    <plurals name="health_connect_pending">
+        <item quantity="one">%1$d entry is still waiting to be shared.</item>
+        <item quantity="other">%1$d entries are still waiting to be shared.</item>
+    </plurals>
+
+    <!-- Shown by Health Connect as the privacy policy -->
+    <string name="privacy_title">Your health data</string>
+    <string name="privacy_text">Body Tracker copies the weights you enter, with date and time, to Health Connect. Apps you allow there, such as Google Health, can then read them.\n\nBody Tracker doesn\'t read anything from Health Connect. Your photos and body measurements are never shared and stay in the app.\n\nYou can stop this at any time in the settings of Body Tracker or in Health Connect. Weights already copied can be deleted in Health Connect.</string>
 </resources>

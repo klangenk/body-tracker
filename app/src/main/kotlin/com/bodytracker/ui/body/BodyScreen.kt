@@ -28,7 +28,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.bodytracker.R
 import com.bodytracker.data.BodySite
 import com.bodytracker.ui.common.HistoryRow
 import com.bodytracker.ui.common.ScreenTitle
@@ -48,7 +50,7 @@ fun BodyScreen(
     val history by viewModel.history.collectAsState()
 
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        ScreenTitle("Body", Modifier.padding(horizontal = 8.dp))
+        ScreenTitle(stringResource(R.string.body), Modifier.padding(horizontal = 8.dp))
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -76,7 +78,7 @@ fun BodyScreen(
                 .height(56.dp),
             shape = MaterialTheme.shapes.medium
         ) {
-            Text("Measure", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.measure), style = MaterialTheme.typography.labelLarge)
         }
     }
 }
@@ -93,19 +95,19 @@ private fun SiteRow(site: BodySite, points: List<ValuePoint>, onClick: () -> Uni
             .padding(horizontal = 20.dp, vertical = 14.dp)
     ) {
         Column(Modifier.weight(1f)) {
-            Text(site.label, style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(site.label), style = MaterialTheme.typography.titleMedium)
             Text(
-                latest?.let { formatDate(it.timestamp) } ?: "Not measured yet",
+                latest?.let { formatDate(it.timestamp) } ?: stringResource(R.string.not_measured),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         if (latest != null) {
             Column(horizontalAlignment = Alignment.End) {
-                Text(formatValue(latest.value, "cm"), style = MaterialTheme.typography.titleMedium)
+                Text(formatValue(latest.value, stringResource(R.string.unit_cm)), style = MaterialTheme.typography.titleMedium)
                 if (previous != null) {
                     Text(
-                        formatChange(previous.value, latest.value, "cm") ?: "No change",
+                        formatChange(previous.value, latest.value, stringResource(R.string.unit_cm)) ?: stringResource(R.string.no_change),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -134,13 +136,13 @@ fun BodySiteScreen(
     LazyColumn(modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         item {
             IconButton(onClick = onBack, modifier = Modifier.padding(top = 8.dp)) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
             }
-            ScreenTitle(site.label, Modifier.padding(horizontal = 8.dp))
+            ScreenTitle(stringResource(site.label), Modifier.padding(horizontal = 8.dp))
         }
         if (points.size >= 2) {
             item {
-                ValueChartCard(points, unit = "cm")
+                ValueChartCard(points, unit = stringResource(R.string.unit_cm))
                 Spacer(Modifier.height(24.dp))
             }
         }
@@ -148,7 +150,7 @@ fun BodySiteScreen(
             HistoryRow(
                 point = point,
                 previous = points.getOrNull(index + 1),
-                unit = "cm",
+                unit = stringResource(R.string.unit_cm),
                 isFirst = index == 0,
                 isLast = index == points.lastIndex
             )

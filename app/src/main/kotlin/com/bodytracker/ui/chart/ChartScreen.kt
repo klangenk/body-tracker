@@ -15,7 +15,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.bodytracker.R
 import com.bodytracker.ui.common.EmptyState
 import com.bodytracker.ui.common.HistoryRow
 import com.bodytracker.ui.common.ScreenTitle
@@ -32,11 +34,11 @@ fun ChartScreen(viewModel: HomeViewModel, modifier: Modifier = Modifier) {
 
     if (points.size < 2) {
         Column(modifier = modifier.fillMaxSize()) {
-            ScreenTitle("Progress", Modifier.padding(horizontal = 24.dp))
+            ScreenTitle(stringResource(R.string.progress), Modifier.padding(horizontal = 24.dp))
             EmptyState(
                 icon = Icons.AutoMirrored.Outlined.ShowChart,
-                title = "No chart yet",
-                text = "Your progress appears here once you have two entries."
+                title = stringResource(R.string.no_chart_title),
+                text = stringResource(R.string.no_chart_text)
             )
         }
         return
@@ -46,13 +48,13 @@ fun ChartScreen(viewModel: HomeViewModel, modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp)
     ) {
-        item { ScreenTitle("Progress", Modifier.padding(horizontal = 8.dp)) }
+        item { ScreenTitle(stringResource(R.string.progress), Modifier.padding(horizontal = 8.dp)) }
 
-        item { ValueChartCard(points, unit = "kg") }
+        item { ValueChartCard(points, unit = stringResource(R.string.unit_kg)) }
 
         item {
             Text(
-                text = "History",
+                text = stringResource(R.string.history),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.padding(start = 8.dp, top = 28.dp, bottom = 12.dp)
@@ -63,7 +65,7 @@ fun ChartScreen(viewModel: HomeViewModel, modifier: Modifier = Modifier) {
             HistoryRow(
                 point = point,
                 previous = points.getOrNull(index + 1),
-                unit = "kg",
+                unit = stringResource(R.string.unit_kg),
                 isFirst = index == 0,
                 isLast = index == points.lastIndex
             )

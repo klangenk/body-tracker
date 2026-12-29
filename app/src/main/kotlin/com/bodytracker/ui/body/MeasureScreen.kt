@@ -55,7 +55,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -65,6 +67,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.bodytracker.R
 import com.bodytracker.data.BodySite
 import com.bodytracker.tape.TapeClient
 import com.bodytracker.tape.TapeStatus
@@ -85,6 +88,7 @@ fun MeasureScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val history by bodyViewModel.history.collectAsState()
+    val unit = stringResource(R.string.unit_cm)
     var enterManually by rememberSaveable { mutableStateOf(false) }
 
     KeepScreenOn()
@@ -115,9 +119,9 @@ fun MeasureScreen(
         ) {
             Column {
                 IconButton(onClick = onBack, modifier = Modifier.padding(start = 16.dp, top = 8.dp)) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                 }
-                ScreenTitle("Measure", Modifier.padding(horizontal = 24.dp))
+                ScreenTitle(stringResource(R.string.measure), Modifier.padding(horizontal = 24.dp))
                 SiteChips(state, onSelect = viewModel::select)
             }
 
@@ -133,13 +137,14 @@ fun MeasureScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 state.lastSaved?.let { saved ->
+                    val savedSite = BodySite.fromKey(saved.site)?.let { stringResource(it.label) }.orEmpty()
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            "${BodySite.fromKey(saved.site)?.label} saved: ${formatValue(saved.centimeters, "cm")}",
+                            stringResource(R.string.site_saved, savedSite, formatValue(saved.centimeters, unit)),
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.weight(1f)
                         )
-                        TextButton(onClick = viewModel::undo) { Text("Undo") }
+                        TextButton(onClick = viewModel::undo) { Text(stringResource(R.string.undo)) }
                     }
                 }
                 TapeCard(state, onPermissionResult = viewModel::refreshPermission)
@@ -152,10 +157,10 @@ fun MeasureScreen(
                         modifier = Modifier.fillMaxWidth().height(56.dp),
                         shape = MaterialTheme.shapes.medium
                     ) {
-                        Text("Save", style = MaterialTheme.typography.labelLarge)
+                        Text(stringResource(R.string.save), style = MaterialTheme.typography.labelLarge)
                     }
                     TextButton(onClick = { enterManually = true }, modifier = Modifier.padding(top = 4.dp)) {
-                        Text("Enter manually")
+                        Text(stringResource(R.string.enter_manually))
                     }
                 } else {
                     Button(
@@ -163,7 +168,7 @@ fun MeasureScreen(
                         modifier = Modifier.fillMaxWidth().height(56.dp),
                         shape = MaterialTheme.shapes.medium
                     ) {
-                        Text("Done", style = MaterialTheme.typography.labelLarge)
+                        Text(stringResource(R.string.done), style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
@@ -197,9 +202,9 @@ private fun SiteChips(state: MeasureState, onSelect: (BodySite) -> Unit) {
             FilterChip(
                 selected = site == state.selected,
                 onClick = { onSelect(site) },
-                label = { Text(site.label) },
+                label = { Text(stringResource(site.label)) },
                 leadingIcon = if (site in state.saved) {
-                    { Icon(Icons.Default.Check, contentDescription = "Saved", Modifier.size(18.dp)) }
+                    { Icon(Icons.Default.Check, contentDescription = stringResource(R.string.saved), Modifier.size(18.dp)) }
                 } else null
             )
         }
@@ -209,23 +214,26 @@ private fun SiteChips(state: MeasureState, onSelect: (BodySite) -> Unit) {
 @Composable
 private fun CurrentSite(site: BodySite, state: MeasureState, latest: ValuePoint?) {
     val reading = state.reading
+    val unit = stringResource(R.string.unit_cm)
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(site.label, style = MaterialTheme.typography.titleLarge)
-        BigReadout(reading?.let { formatNumber(it.millimeters / 10f) } ?: "–", "cm")
+        Text(stringResource(site.label), style = MaterialTheme.typography.titleLarge)
+        BigReadout(reading?.let { formatNumber(it.millimeters / 10f) } ?: "–", unit)
         Spacer(Modifier.height(4.dp))
         Text(
             text = when {
-                state.outOfRange -> "Not saved: the length must be between 10 and 300 cm."
-                latest == null -> "Not measured yet"
+                state.outOfRange -> stringResource(R.string.length_out_of_range)
+                latest == null -> stringResource(R.string.not_measured)
                 reading == null || reading.millimeters == 0 ->
-                    "Last: ${formatValue(latest.value, "cm")} on ${formatDate(latest.timestamp)}"
+                    stringResource(
+                        R.string.last_measured, formatValue(latest.value, unit), formatDate(latest.timestamp)
+                    )
                 else -> {
-                    val change = formatChange(latest.value, reading.millimeters / 10f, "cm")
-                    if (change == null) "Same as on ${formatDate(latest.timestamp)}"
-                    else "$change since ${formatDate(latest.timestamp)}"
+                    val change = formatChange(latest.value, reading.millimeters / 10f, unit)
+                    if (change == null) stringResource(R.string.same_as_on, formatDate(latest.timestamp))
+                    else stringResource(R.string.change_since, change, formatDate(latest.timestamp))
                 }
             },
             style = MaterialTheme.typography.bodyLarge,
@@ -249,9 +257,9 @@ private fun AllDone() {
             modifier = Modifier.size(56.dp)
         )
         Spacer(Modifier.height(12.dp))
-        Text("All measured", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.all_measured), style = MaterialTheme.typography.titleLarge)
         Text(
-            "Tap a body part to measure it again.",
+            stringResource(R.string.measure_again_hint),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -277,31 +285,31 @@ private fun TapeCard(state: MeasureState, onPermissionResult: () -> Unit) {
     var action: Pair<String, () -> Unit>? = null
     when {
         !state.tapeSupported ->
-            text = "This device can't connect to a tape. Enter your values by hand."
+            text = stringResource(R.string.tape_unsupported_device)
         !state.tapePermitted && denied -> {
-            text = "Body Tracker isn't allowed to find nearby devices. You can change that in the system settings."
-            action = "Settings" to {
+            text = stringResource(R.string.tape_permission_denied)
+            action = stringResource(R.string.settings) to {
                 context.startActivity(
                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
                 )
             }
         }
         !state.tapePermitted -> {
-            text = "Take over values from your RENPHO tape measure."
-            action = "Connect" to { permissionLauncher.launch(TapeClient.PERMISSIONS.toTypedArray()) }
+            text = stringResource(R.string.tape_offer)
+            action = stringResource(R.string.tape_connect) to { permissionLauncher.launch(TapeClient.PERMISSIONS.toTypedArray()) }
         }
         state.tapeStatus == TapeStatus.BLUETOOTH_OFF -> {
-            text = "Bluetooth is off."
-            action = "Turn on" to { enableBluetooth.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) }
+            text = stringResource(R.string.tape_bluetooth_off)
+            action = stringResource(R.string.tape_bluetooth_turn_on) to { enableBluetooth.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) }
         }
-        state.tapeStatus == TapeStatus.CONNECTING -> text = "Connecting to the tape…"
+        state.tapeStatus == TapeStatus.CONNECTING -> text = stringResource(R.string.tape_connecting)
         state.tapeStatus == TapeStatus.INCOMPATIBLE ->
-            text = "This tape isn't supported. Enter your values by hand."
+            text = stringResource(R.string.tape_incompatible)
         state.tapeStatus == TapeStatus.CONNECTED && state.reading?.circumferenceMode == false ->
-            text = "Tape is in length mode. If you use its locking pin, hold M on the tape to add the pin's 2.2 cm."
+            text = stringResource(R.string.tape_length_mode)
         state.tapeStatus == TapeStatus.CONNECTED ->
-            text = "Tape connected. Press its save button to save."
-        else -> text = "Looking for your tape. Switch it on and close the RENPHO app."
+            text = stringResource(R.string.tape_connected)
+        else -> text = stringResource(R.string.tape_searching)
     }
 
     Surface(
@@ -321,8 +329,15 @@ private fun TapeCard(state: MeasureState, onPermissionResult: () -> Unit) {
                     else MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.width(12.dp))
-            Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-            action?.let { (label, onClick) ->
+            // With large text there is no room for both next to each other
+            val stacked = LocalDensity.current.fontScale > 1.2f
+            Column(Modifier.weight(1f)) {
+                Text(text, style = MaterialTheme.typography.bodyMedium)
+                if (stacked) action?.let { (label, onClick) ->
+                    TextButton(onClick = onClick, modifier = Modifier.align(Alignment.End)) { Text(label) }
+                }
+            }
+            if (!stacked) action?.let { (label, onClick) ->
                 TextButton(onClick = onClick) { Text(label) }
             }
         }
@@ -338,14 +353,14 @@ private fun ManualEntryDialog(site: BodySite, onSave: (Int) -> Unit, onDismiss: 
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(site.label) },
+        title = { Text(stringResource(site.label)) },
         text = {
             OutlinedTextField(
                 value = text,
                 onValueChange = { text = it },
                 singleLine = true,
-                suffix = { Text("cm") },
-                supportingText = { Text("Between 10 and 300 cm") },
+                suffix = { Text(stringResource(R.string.unit_cm)) },
+                supportingText = { Text(stringResource(R.string.length_range)) },
                 isError = text.isNotEmpty() && millimeters == null,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Decimal,
@@ -356,9 +371,9 @@ private fun ManualEntryDialog(site: BodySite, onSave: (Int) -> Unit, onDismiss: 
             )
         },
         confirmButton = {
-            TextButton(onClick = { millimeters?.let(onSave) }, enabled = millimeters != null) { Text("Save") }
+            TextButton(onClick = { millimeters?.let(onSave) }, enabled = millimeters != null) { Text(stringResource(R.string.save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
     )
 }
 

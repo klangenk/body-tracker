@@ -1,5 +1,6 @@
 package com.bodytracker.navigation
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -27,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -36,6 +38,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.bodytracker.R
 import com.bodytracker.data.BodySite
 import com.bodytracker.ui.body.BodyScreen
 import com.bodytracker.ui.body.BodySiteScreen
@@ -51,16 +54,16 @@ import com.bodytracker.ui.settings.SettingsScreen
 
 private data class BottomNavItem(
     val route: String,
-    val label: String,
+    @StringRes val label: Int,
     val icon: ImageVector,
     val selectedIcon: ImageVector
 )
 
 private val bottomNavItems = listOf(
-    BottomNavItem("home", "Weight", Icons.Outlined.MonitorWeight, Icons.Filled.MonitorWeight),
-    BottomNavItem("chart", "Progress", Icons.AutoMirrored.Outlined.ShowChart, Icons.AutoMirrored.Filled.ShowChart),
-    BottomNavItem("body", "Body", Icons.Outlined.Straighten, Icons.Filled.Straighten),
-    BottomNavItem("photos", "Photos", Icons.Outlined.PhotoLibrary, Icons.Filled.PhotoLibrary),
+    BottomNavItem("home", R.string.weight, Icons.Outlined.MonitorWeight, Icons.Filled.MonitorWeight),
+    BottomNavItem("chart", R.string.progress, Icons.AutoMirrored.Outlined.ShowChart, Icons.AutoMirrored.Filled.ShowChart),
+    BottomNavItem("body", R.string.body, Icons.Outlined.Straighten, Icons.Filled.Straighten),
+    BottomNavItem("photos", R.string.photos, Icons.Outlined.PhotoLibrary, Icons.Filled.PhotoLibrary),
 )
 
 @Composable
@@ -84,7 +87,7 @@ fun AppNavigation() {
                             icon = {
                                 Icon(if (selected) item.selectedIcon else item.icon, contentDescription = null)
                             },
-                            label = { Text(item.label) },
+                            label = { Text(stringResource(item.label)) },
                             selected = selected,
                             onClick = {
                                 navController.navigate(item.route) {
