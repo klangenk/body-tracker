@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -54,6 +55,8 @@ import com.bodytracker.health.HealthConnectSync
 import com.bodytracker.health.HealthConnectSync.Availability
 import com.bodytracker.ui.common.ScreenTitle
 
+private const val PRIVACY_POLICY_URL = "https://klangenk.github.io/body-tracker/privacy.html"
+
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
@@ -61,6 +64,7 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory)
 ) {
     val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
     val state by viewModel.state.collectAsState()
     val available = state.availability == Availability.AVAILABLE
 
@@ -128,31 +132,38 @@ fun SettingsScreen(
                         Modifier.padding(horizontal = 20.dp),
                         color = MaterialTheme.colorScheme.outlineVariant
                     )
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .clickable {
-                                // Its start page, which leads to both the data and the permissions
-                                context.startActivity(
-                                    Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS)
-                                )
-                            }
-                            .padding(20.dp)
-                    ) {
-                        Text(
-                            stringResource(R.string.health_connect_open),
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Icon(
-                            Icons.AutoMirrored.Filled.OpenInNew,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                    LinkRow(stringResource(R.string.health_connect_open)) {
+                        // Its start page, which leads to both the data and the permissions
+                        context.startActivity(Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS))
                     }
                 }
             }
         }
+        Spacer(Modifier.height(16.dp))
+
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surface
+        ) {
+            LinkRow(stringResource(R.string.privacy_policy)) { uriHandler.openUri(PRIVACY_POLICY_URL) }
+        }
+        Spacer(Modifier.height(16.dp))
+    }
+}
+
+@Composable
+private fun LinkRow(text: String, onClick: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.clickable(onClick = onClick).padding(20.dp)
+    ) {
+        Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        Icon(
+            Icons.AutoMirrored.Filled.OpenInNew,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 

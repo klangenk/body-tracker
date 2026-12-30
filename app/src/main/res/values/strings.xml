@@ -88,6 +88,7 @@
     <string name="language_system">System default</string>
     <string name="health_connect_text">Share your weight with Google Health and other apps. Photos stay in Body Tracker.</string>
     <string name="health_connect_open">Open Health Connect</string>
+    <string name="privacy_policy">Privacy policy</string>
     <string name="health_connect_needs_install">Install or update Health Connect from the Play Store to use this.</string>
     <string name="health_connect_unsupported">Health Connect isn\'t available on this device.</string>
     <string name="health_connect_permission">Permission is missing. Allow Body Tracker to write weight in Health Connect, then switch this on again.</string>

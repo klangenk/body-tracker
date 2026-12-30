@@ -81,6 +81,7 @@
     <string name="language_system">Systemsprache</string>
     <string name="health_connect_text">Teile dein Gewicht mit Google Health und anderen Apps. Fotos bleiben in Body Tracker.</string>
     <string name="health_connect_open">Health Connect öffnen</string>
+    <string name="privacy_policy">Datenschutzerklärung</string>
     <string name="health_connect_needs_install">Installiere oder aktualisiere dafür Health Connect im Play Store.</string>
     <string name="health_connect_unsupported">Health Connect ist auf diesem Gerät nicht verfügbar.</string>
     <string name="health_connect_permission">Die Berechtigung fehlt. Erlaube Body Tracker in Health Connect, das Gewicht zu schreiben, und schalte das hier dann wieder ein.</string>
