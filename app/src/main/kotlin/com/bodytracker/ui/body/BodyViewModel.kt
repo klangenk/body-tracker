@@ -15,8 +15,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
-class BodyViewModel(dao: MeasurementDao, private val selectionStore: SiteSelectionStore) : ViewModel() {
+class BodyViewModel(private val dao: MeasurementDao, private val selectionStore: SiteSelectionStore) : ViewModel() {
 
     val selection: StateFlow<SiteSelection> = selectionStore.selection
 
@@ -30,6 +31,10 @@ class BodyViewModel(dao: MeasurementDao, private val selectionStore: SiteSelecti
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     fun choose(selection: SiteSelection) = selectionStore.set(selection)
+
+    fun delete(point: ValuePoint) {
+        viewModelScope.launch { dao.deleteById(point.id) }
+    }
 
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {

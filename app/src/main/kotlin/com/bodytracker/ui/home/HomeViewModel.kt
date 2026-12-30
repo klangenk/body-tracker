@@ -79,7 +79,10 @@ class HomeViewModel(
     }
 
     fun deleteEntry(entry: WeightEntry) {
-        viewModelScope.launch { repository.deleteEntry(entry) }
+        viewModelScope.launch {
+            repository.deleteEntry(entry)
+            healthConnectSync.delete(entry)
+        }
     }
 
     companion object {

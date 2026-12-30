@@ -158,7 +158,12 @@ fun BodySiteScreen(
                 previous = points.getOrNull(index + 1),
                 unit = stringResource(R.string.unit_cm),
                 isFirst = index == 0,
-                isLast = index == points.lastIndex
+                isLast = index == points.lastIndex,
+                onDelete = {
+                    viewModel.delete(point)
+                    // Nothing is left to show here
+                    if (points.size == 1) onBack()
+                }
             )
         }
         item { Spacer(Modifier.height(24.dp)) }

@@ -19,6 +19,8 @@
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
     <string name="undo">Undo</string>
+    <string name="delete">Delete</string>
+    <string name="delete_entry">Delete entry?</string>
     <string name="done">Done</string>
     <string name="same_as_on">Same as on %1$s</string>
     <string name="change_since">%1$s since %2$s</string>
@@ -42,6 +44,7 @@
     <string name="no_photos_title">No photos yet</string>
     <string name="no_photos_text">Photos you take with an entry are stored privately in this app.</string>
     <string name="photo_from">Photo from %1$s</string>
+    <string name="photo_deleted_too">The photo taken with it is deleted too.</string>
 
     <!-- Body measurements -->
     <string name="site_chest">Chest</string>

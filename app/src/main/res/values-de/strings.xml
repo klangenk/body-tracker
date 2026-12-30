@@ -12,6 +12,8 @@
     <string name="save">Speichern</string>
     <string name="cancel">Abbrechen</string>
     <string name="undo">Rückgängig</string>
+    <string name="delete">Löschen</string>
+    <string name="delete_entry">Eintrag löschen?</string>
     <string name="done">Fertig</string>
     <string name="same_as_on">Wie am %1$s</string>
     <string name="change_since">%1$s seit dem %2$s</string>
@@ -35,6 +37,7 @@
     <string name="no_photos_title">Noch keine Fotos</string>
     <string name="no_photos_text">Fotos, die du zu einem Eintrag machst, bleiben privat in dieser App.</string>
     <string name="photo_from">Foto vom %1$s</string>
+    <string name="photo_deleted_too">Das Foto dazu wird auch gelöscht.</string>
 
     <!-- Body measurements -->
     <string name="site_chest">Brust</string>

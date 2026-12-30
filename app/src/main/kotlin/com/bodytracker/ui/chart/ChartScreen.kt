@@ -32,7 +32,7 @@ fun ChartScreen(viewModel: HomeViewModel, modifier: Modifier = Modifier) {
         entries.map { ValuePoint(it.id, it.timestamp, it.weightKg) }
     }
 
-    if (points.size < 2) {
+    if (points.isEmpty()) {
         Column(modifier = modifier.fillMaxSize()) {
             ScreenTitle(stringResource(R.string.progress), Modifier.padding(horizontal = 24.dp))
             EmptyState(
@@ -50,7 +50,9 @@ fun ChartScreen(viewModel: HomeViewModel, modifier: Modifier = Modifier) {
     ) {
         item { ScreenTitle(stringResource(R.string.progress), Modifier.padding(horizontal = 8.dp)) }
 
-        item { ValueChartCard(points, unit = stringResource(R.string.unit_kg)) }
+        if (points.size >= 2) {
+            item { ValueChartCard(points, unit = stringResource(R.string.unit_kg)) }
+        }
 
         item {
             Text(
@@ -67,7 +69,9 @@ fun ChartScreen(viewModel: HomeViewModel, modifier: Modifier = Modifier) {
                 previous = points.getOrNull(index + 1),
                 unit = stringResource(R.string.unit_kg),
                 isFirst = index == 0,
-                isLast = index == points.lastIndex
+                isLast = index == points.lastIndex,
+                onDelete = { viewModel.deleteEntry(entries[index]) },
+                deleteHint = if (entries[index].photoPath != null) stringResource(R.string.photo_deleted_too) else null
             )
         }
     }

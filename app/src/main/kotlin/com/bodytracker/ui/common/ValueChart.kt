@@ -3,7 +3,6 @@ package com.bodytracker.ui.common
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,10 +10,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CornerSize
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -232,8 +237,12 @@ fun HistoryRow(
     previous: ValuePoint?,
     unit: String,
     isFirst: Boolean,
-    isLast: Boolean
+    isLast: Boolean,
+    onDelete: () -> Unit,
+    /** What else is lost with the entry, if anything. */
+    deleteHint: String? = null
 ) {
+    var confirmingDelete by remember { mutableStateOf(false) }
     // Rows form one continuous card: only the outer corners are rounded
     val none = CornerSize(0.dp)
     val base = MaterialTheme.shapes.large
@@ -252,11 +261,10 @@ fun HistoryRow(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 14.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                    .padding(start = 20.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(Modifier.weight(1f)) {
                     Text(formatValue(point.value, unit), style = MaterialTheme.typography.titleMedium)
                     Text(
                         formatDateTime(point.timestamp),
@@ -271,6 +279,13 @@ fun HistoryRow(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+                IconButton(onClick = { confirmingDelete = true }) {
+                    Icon(
+                        Icons.Outlined.Delete,
+                        contentDescription = stringResource(R.string.delete),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
             if (!isLast) {
                 HorizontalDivider(
@@ -279,5 +294,21 @@ fun HistoryRow(
                 )
             }
         }
+    }
+    if (confirmingDelete) {
+        val entry = "${formatValue(point.value, unit)} · ${formatDateTime(point.timestamp)}"
+        AlertDialog(
+            onDismissRequest = { confirmingDelete = false },
+            title = { Text(stringResource(R.string.delete_entry)) },
+            text = { Text(listOfNotNull(entry, deleteHint).joinToString("\n\n")) },
+            confirmButton = {
+                TextButton(onClick = { confirmingDelete = false; onDelete() }) {
+                    Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmingDelete = false }) { Text(stringResource(R.string.cancel)) }
+            }
+        )
     }
 }

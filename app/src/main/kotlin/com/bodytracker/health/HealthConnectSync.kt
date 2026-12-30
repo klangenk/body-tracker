@@ -75,6 +75,23 @@ class HealthConnectSync(private val context: Context, private val dao: WeightDao
         }
     }
 
+    /** Takes an entry that was deleted in the app out of Health Connect as well. */
+    suspend fun delete(entry: WeightEntry) = mutex.withLock {
+        try {
+            // Anything newer was never copied
+            if (!isActive() || entry.id > lastSyncedId) return@withLock
+            HealthConnectClient.getOrCreate(context).deleteRecords(
+                WeightRecord::class,
+                recordIdsList = emptyList(),
+                clientRecordIdsList = listOf(entry.clientRecordId)
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Deleting a weight from Health Connect failed", e)
+        }
+    }
+
     private suspend fun hasPermission(): Boolean {
         if (availability() != Availability.AVAILABLE) return false
         return try {
@@ -95,11 +112,14 @@ class HealthConnectSync(private val context: Context, private val dao: WeightDao
             zoneOffset = ZoneId.systemDefault().rules.getOffset(time),
             // Rounded as displayed, so 80.7f doesn't arrive as 80.69999
             weight = Mass.kilograms((weightKg * 10).roundToInt() / 10.0),
-            // Health Connect skips records whose id it already has. The timestamp keeps ids
-            // distinct from those of an earlier installation, where counting also began at 1.
-            metadata = Metadata.manualEntry(clientRecordId = "weight-$timestamp-$id")
+            // Health Connect skips records whose id it already has
+            metadata = Metadata.manualEntry(clientRecordId = clientRecordId)
         )
     }
+
+    /** The timestamp keeps ids distinct from those of an earlier installation, where counting also began at 1. */
+    private val WeightEntry.clientRecordId: String
+        get() = "weight-$timestamp-$id"
 
     companion object {
         val PERMISSIONS = setOf(HealthPermission.getWritePermission(WeightRecord::class))
