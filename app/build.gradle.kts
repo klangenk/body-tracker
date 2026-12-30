@@ -18,7 +18,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.langenk.bodytracker"
+        applicationId = "de.langenk.bodytracker"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
