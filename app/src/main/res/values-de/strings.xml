@@ -23,6 +23,7 @@
     <string name="decrease">Verringern</string>
     <string name="increase">Erhöhen</string>
     <string name="next">Weiter</string>
+    <string name="save_without_photo">Ohne Foto speichern</string>
     <string name="first_entry">Dein erster Eintrag</string>
 
     <!-- Progress and charts -->

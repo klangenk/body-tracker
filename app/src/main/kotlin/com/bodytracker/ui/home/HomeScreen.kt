@@ -34,6 +34,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -79,6 +80,7 @@ fun HomeScreen(
     val context = LocalContext.current
     val weightKg by viewModel.weightKg.collectAsState()
     val latestEntry by viewModel.latestEntry.collectAsState()
+    val hasCamera = remember { context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -141,21 +143,34 @@ fun HomeScreen(
                 }
             }
 
-            Button(
-                onClick = ::onNextClick,
-                modifier = Modifier
-                    .padding(vertical = 24.dp)
-                    .fillMaxWidth()
-                    .height(56.dp),
-                shape = MaterialTheme.shapes.medium
+            Column(
+                modifier = Modifier.padding(top = 24.dp, bottom = if (hasCamera) 8.dp else 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(stringResource(R.string.next), style = MaterialTheme.typography.labelLarge)
-                Spacer(Modifier.width(8.dp))
-                Icon(
-                    Icons.AutoMirrored.Filled.ArrowForward,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp)
-                )
+                Button(
+                    onClick = if (hasCamera) ::onNextClick else viewModel::saveEntry,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    shape = MaterialTheme.shapes.medium
+                ) {
+                    if (hasCamera) {
+                        Text(stringResource(R.string.next), style = MaterialTheme.typography.labelLarge)
+                        Spacer(Modifier.width(8.dp))
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    } else {
+                        Text(stringResource(R.string.save), style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+                if (hasCamera) {
+                    TextButton(onClick = viewModel::saveEntry, modifier = Modifier.padding(top = 4.dp)) {
+                        Text(stringResource(R.string.save_without_photo))
+                    }
+                }
             }
         }
     }

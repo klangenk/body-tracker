@@ -30,6 +30,7 @@
     <string name="decrease">Decrease</string>
     <string name="increase">Increase</string>
     <string name="next">Next</string>
+    <string name="save_without_photo">Save without photo</string>
     <string name="first_entry">Your first entry</string>
 
     <!-- Progress and charts -->
