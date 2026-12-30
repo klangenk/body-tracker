@@ -60,6 +60,7 @@ import com.bodytracker.ui.common.formatDateTime
 import com.bodytracker.ui.common.formatDayMonth
 import com.bodytracker.ui.common.formatValue
 import com.bodytracker.ui.home.HomeViewModel
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -114,7 +115,8 @@ fun PhotoGridScreen(
 ) {
     val entries by viewModel.entries.collectAsState()
     val photoEntries = remember(entries) {
-        entries.filter { it.photoPath != null }
+        // A backup brings the entries back, but not their photos
+        entries.filter { entry -> entry.photoPath?.let { File(it).exists() } == true }
     }
 
     Column(modifier = modifier.fillMaxSize()) {

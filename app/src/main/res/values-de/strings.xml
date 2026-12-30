@@ -92,5 +92,5 @@
 
     <!-- Shown by Health Connect as the privacy policy -->
     <string name="privacy_title">Deine Gesundheitsdaten</string>
-    <string name="privacy_text">Body Tracker überträgt die Gewichte, die du einträgst, mit Datum und Uhrzeit an Health Connect. Apps, denen du es dort erlaubst, zum Beispiel Google Health, können sie dann lesen.\n\nBody Tracker liest nichts aus Health Connect. Deine Fotos und Körpermaße werden nie geteilt und bleiben in der App.\n\nDu kannst das jederzeit in den Einstellungen von Body Tracker oder in Health Connect beenden. Bereits übertragene Gewichte kannst du in Health Connect löschen.</string>
+    <string name="privacy_text">Body Tracker überträgt die Gewichte, die du einträgst, mit Datum und Uhrzeit an Health Connect. Apps, denen du es dort erlaubst, zum Beispiel Google Health, können sie dann lesen.\n\nBody Tracker liest nichts aus Health Connect. Deine Fotos verlassen dieses Gerät nie. Deine Körpermaße werden nie mit anderen Apps geteilt. Wenn die Android-Sicherung eingeschaltet ist, sichert sie deine Gewichte, Maße und Einstellungen in deinem Google-Konto, deine Fotos aber nicht.\n\nDu kannst das jederzeit in den Einstellungen von Body Tracker oder in Health Connect beenden. Bereits übertragene Gewichte kannst du in Health Connect löschen.</string>
 </resources>

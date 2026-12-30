@@ -99,5 +99,5 @@
 
     <!-- Shown by Health Connect as the privacy policy -->
     <string name="privacy_title">Your health data</string>
-    <string name="privacy_text">Body Tracker copies the weights you enter, with date and time, to Health Connect. Apps you allow there, such as Google Health, can then read them.\n\nBody Tracker doesn\'t read anything from Health Connect. Your photos and body measurements are never shared and stay in the app.\n\nYou can stop this at any time in the settings of Body Tracker or in Health Connect. Weights already copied can be deleted in Health Connect.</string>
+    <string name="privacy_text">Body Tracker copies the weights you enter, with date and time, to Health Connect. Apps you allow there, such as Google Health, can then read them.\n\nBody Tracker doesn\'t read anything from Health Connect. Your photos never leave this device. Your body measurements are never shared with other apps. If Android\'s backup is switched on, it saves your weights, measurements and settings to your Google account, but not your photos.\n\nYou can stop this at any time in the settings of Body Tracker or in Health Connect. Weights already copied can be deleted in Health Connect.</string>
 </resources>
