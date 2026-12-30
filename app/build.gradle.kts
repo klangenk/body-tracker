@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -5,12 +7,18 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// The upload key for Google Play; without this file release builds stay unsigned
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use(::load)
+}
+
 android {
     namespace = "com.bodytracker"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.bodytracker"
+        applicationId = "com.langenk.bodytracker"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
@@ -22,10 +30,19 @@ android {
         getByName("debug") {
             storeFile = rootProject.file("debug.keystore")
         }
+        if (!keystoreProperties.isEmpty) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
