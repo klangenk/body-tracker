@@ -17,6 +17,13 @@ android {
         versionName = "1.0"
     }
 
+    signingConfigs {
+        // One key for every machine, so each can update the app the other one installed
+        getByName("debug") {
+            storeFile = rootProject.file("debug.keystore")
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
