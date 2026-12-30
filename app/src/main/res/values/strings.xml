@@ -46,9 +46,15 @@
     <!-- Body measurements -->
     <string name="site_chest">Chest</string>
     <string name="site_upper_arm">Upper arm</string>
+    <string name="site_upper_arm_left">Left upper arm</string>
+    <string name="site_upper_arm_right">Right upper arm</string>
     <string name="site_waist">Waist</string>
     <string name="site_hips">Hips</string>
     <string name="site_thigh">Thigh</string>
+    <string name="site_thigh_left">Left thigh</string>
+    <string name="site_thigh_right">Right thigh</string>
+    <string name="choose_sites">Choose body parts</string>
+    <string name="split_sides">Left and right separately</string>
     <string name="measure">Measure</string>
     <string name="not_measured">Not measured yet</string>
     <string name="site_saved">%1$s saved: %2$s</string>

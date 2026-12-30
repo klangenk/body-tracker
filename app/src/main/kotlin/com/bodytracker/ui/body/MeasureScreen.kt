@@ -88,6 +88,7 @@ fun MeasureScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val history by bodyViewModel.history.collectAsState()
+    val selection by bodyViewModel.selection.collectAsState()
     val unit = stringResource(R.string.unit_cm)
     var enterManually by rememberSaveable { mutableStateOf(false) }
 
@@ -118,8 +119,14 @@ fun MeasureScreen(
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Column {
-                IconButton(onClick = onBack, modifier = Modifier.padding(start = 16.dp, top = 8.dp)) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                Row(
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp)
+                ) {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
+                    ChooseSitesButton(selection, onChange = bodyViewModel::choose)
                 }
                 ScreenTitle(stringResource(R.string.measure), Modifier.padding(horizontal = 24.dp))
                 SiteChips(state, onSelect = viewModel::select)
@@ -189,8 +196,9 @@ fun MeasureScreen(
 private fun SiteChips(state: MeasureState, onSelect: (BodySite) -> Unit) {
     // Follows the selection, which moves on by itself after each save
     val scroll = rememberScrollState()
-    LaunchedEffect(state.selected) {
-        state.selected?.let { scroll.animateScrollTo(scroll.maxValue * it.ordinal / BodySite.entries.lastIndex) }
+    LaunchedEffect(state.selected, state.sites) {
+        val index = state.sites.indexOf(state.selected)
+        if (index >= 0) scroll.animateScrollTo(scroll.maxValue * index / state.sites.lastIndex.coerceAtLeast(1))
     }
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -198,7 +206,7 @@ private fun SiteChips(state: MeasureState, onSelect: (BodySite) -> Unit) {
             .horizontalScroll(scroll)
             .padding(horizontal = 24.dp)
     ) {
-        BodySite.entries.forEach { site ->
+        state.sites.forEach { site ->
             FilterChip(
                 selected = site == state.selected,
                 onClick = { onSelect(site) },

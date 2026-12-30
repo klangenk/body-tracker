@@ -9,6 +9,7 @@ import com.bodytracker.BodyTrackerApp
 import com.bodytracker.data.BodySite
 import com.bodytracker.data.Measurement
 import com.bodytracker.data.MeasurementDao
+import com.bodytracker.data.SiteSelectionStore
 import com.bodytracker.tape.TapeClient
 import com.bodytracker.tape.TapeEvent
 import com.bodytracker.tape.TapeReading
@@ -22,11 +23,13 @@ import kotlinx.coroutines.launch
 data class MeasureState(
     val tapeSupported: Boolean,
     val tapePermitted: Boolean,
+    /** The sites the user wants to measure, from top to bottom. */
+    val sites: List<BodySite>,
+    /** Null once every site has been measured. */
+    val selected: BodySite? = sites.firstOrNull(),
     /** Null while not listening. */
     val tapeStatus: TapeStatus? = null,
     val reading: TapeReading? = null,
-    /** Null once every site has been measured. */
-    val selected: BodySite? = BodySite.entries.first(),
     val saved: Set<BodySite> = emptySet(),
     val lastSaved: Measurement? = null,
     val outOfRange: Boolean = false
@@ -34,11 +37,20 @@ data class MeasureState(
 
 class MeasureViewModel(
     private val dao: MeasurementDao,
-    private val tape: TapeClient
+    private val tape: TapeClient,
+    selectionStore: SiteSelectionStore
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(MeasureState(tape.isSupported, tape.hasPermissions()))
+    private val _state = MutableStateFlow(
+        MeasureState(tape.isSupported, tape.hasPermissions(), selectionStore.selection.value.sites)
+    )
     val state: StateFlow<MeasureState> = _state.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            selectionStore.selection.collect { selection -> _state.update { it.withSites(selection.sites) } }
+        }
+    }
 
     fun refreshPermission() {
         _state.update { it.copy(tapePermitted = tape.hasPermissions()) }
@@ -73,7 +85,7 @@ class MeasureViewModel(
         }
         _state.update {
             val saved = it.saved + site
-            it.copy(selected = nextSite(site, saved), saved = saved, outOfRange = false)
+            it.copy(selected = nextSite(site, it.sites, saved), saved = saved, outOfRange = false)
         }
         viewModelScope.launch {
             val measurement = Measurement(site = site.key, millimeters = millimeters)
@@ -85,16 +97,29 @@ class MeasureViewModel(
     fun undo() {
         val measurement = _state.value.lastSaved ?: return
         val site = BodySite.fromKey(measurement.site) ?: return
-        _state.update { it.copy(lastSaved = null, saved = it.saved - site, selected = site) }
+        _state.update {
+            it.copy(
+                lastSaved = null,
+                saved = it.saved - site,
+                // It may have been taken off the list since
+                selected = if (site in it.sites) site else it.selected
+            )
+        }
         viewModelScope.launch { dao.deleteById(measurement.id) }
     }
 
     companion object {
         val VALID_MILLIMETERS = 100..3000
 
-        internal fun nextSite(current: BodySite, saved: Set<BodySite>): BodySite? {
-            val sites = BodySite.entries
-            return (sites.drop(current.ordinal + 1) + sites.take(current.ordinal)).firstOrNull { it !in saved }
+        /** The first of [sites] still missing after [current], starting over at the top. */
+        internal fun nextSite(current: BodySite, sites: List<BodySite>, saved: Set<BodySite>): BodySite? =
+            (sites.filter { it > current } + sites.filter { it < current }).firstOrNull { it !in saved }
+
+        /** Stays at the selected site if it is still on the list. */
+        internal fun MeasureState.withSites(sites: List<BodySite>): MeasureState = when (selected) {
+            in sites -> copy(sites = sites)
+            null -> copy(sites = sites, selected = sites.firstOrNull { it !in saved })
+            else -> copy(sites = sites, selected = nextSite(selected, sites, saved), outOfRange = false)
         }
 
         /** Accepts both decimal separators; null if it isn't a length in cm within the valid range. */
@@ -108,7 +133,7 @@ class MeasureViewModel(
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as BodyTrackerApp
-                MeasureViewModel(app.database.measurementDao(), TapeClient(app))
+                MeasureViewModel(app.database.measurementDao(), TapeClient(app), app.siteSelection)
             }
         }
     }

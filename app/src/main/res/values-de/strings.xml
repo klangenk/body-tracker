@@ -39,9 +39,15 @@
     <!-- Body measurements -->
     <string name="site_chest">Brust</string>
     <string name="site_upper_arm">Oberarm</string>
+    <string name="site_upper_arm_left">Linker Oberarm</string>
+    <string name="site_upper_arm_right">Rechter Oberarm</string>
     <string name="site_waist">Taille</string>
     <string name="site_hips">Hüfte</string>
     <string name="site_thigh">Oberschenkel</string>
+    <string name="site_thigh_left">Linker Oberschenkel</string>
+    <string name="site_thigh_right">Rechter Oberschenkel</string>
+    <string name="choose_sites">Körperstellen auswählen</string>
+    <string name="split_sides">Links und rechts getrennt</string>
     <string name="measure">Messen</string>
     <string name="not_measured">Noch nicht gemessen</string>
     <string name="site_saved">%1$s gespeichert: %2$s</string>

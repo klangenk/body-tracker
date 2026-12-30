@@ -48,9 +48,15 @@ fun BodyScreen(
     modifier: Modifier = Modifier
 ) {
     val history by viewModel.history.collectAsState()
+    val selection by viewModel.selection.collectAsState()
+    // What was measured before stays visible when it is no longer chosen
+    val sites = BodySite.entries.filter { it in selection.sites || it in history }
 
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        ScreenTitle(stringResource(R.string.body), Modifier.padding(horizontal = 8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ScreenTitle(stringResource(R.string.body), Modifier.weight(1f).padding(horizontal = 8.dp))
+            ChooseSitesButton(selection, onChange = viewModel::choose)
+        }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -58,7 +64,7 @@ fun BodyScreen(
                 color = MaterialTheme.colorScheme.surface
             ) {
                 Column {
-                    BodySite.entries.forEachIndexed { index, site ->
+                    sites.forEachIndexed { index, site ->
                         if (index > 0) {
                             HorizontalDivider(
                                 Modifier.padding(horizontal = 20.dp),
