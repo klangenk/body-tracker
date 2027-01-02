@@ -21,8 +21,8 @@ android {
         applicationId = "de.langenk.bodytracker"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
 
     signingConfigs {
@@ -105,4 +105,6 @@ dependencies {
     implementation(libs.exifinterface)
 
     testImplementation(libs.junit)
+    // Android only has stubs of it in unit tests
+    testImplementation(libs.json)
 }

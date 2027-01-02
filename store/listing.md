@@ -32,7 +32,7 @@ Files: `icon-512.png` (app icon), `feature-graphic.png` (1024×500), `screenshot
 
     PROGRESS PHOTOS
     • A body outline in the camera helps you take the photo the same way every time
-    • Photos are stored privately in the app and never leave your device
+    • Photos are stored privately in the app and only leave it in a file you export yourself
 
     HEALTH CONNECT
     • If you want, your weight is shared with Health Connect, so Google Health and other apps can use it
@@ -40,6 +40,7 @@ Files: `icon-512.png` (app icon), `feature-graphic.png` (1024×500), `screenshot
 
     ALSO
     • Delete any entry at any time
+    • Export everything to a file and import it on a new phone
     • English and German
     • Light and dark theme
 
@@ -74,7 +75,7 @@ Files: `icon-512.png` (app icon), `feature-graphic.png` (1024×500), `screenshot
 
     FORTSCHRITTSFOTOS
     • Ein Körperumriss in der Kamera hilft, das Foto jedes Mal gleich aufzunehmen
-    • Fotos werden privat in der App gespeichert und verlassen dein Gerät nie
+    • Fotos werden privat in der App gespeichert und verlassen sie nur in einer Datei, die du selbst exportierst
 
     HEALTH CONNECT
     • Auf Wunsch wird dein Gewicht mit Health Connect geteilt, damit Google Health und andere Apps es nutzen können
@@ -82,6 +83,7 @@ Files: `icon-512.png` (app icon), `feature-graphic.png` (1024×500), `screenshot
 
     AUSSERDEM
     • Jeden Eintrag jederzeit löschen
+    • Alles in eine Datei exportieren und auf einem neuen Handy importieren
     • Deutsch und Englisch
     • Helles und dunkles Design
 
@@ -108,7 +110,7 @@ The developer receives nothing, so:
 
 - **Does your app collect or share any of the required user data types?** No.
   Data that stays on the device is not "collected" in Google's sense. The weight copied to Health
-  Connect is an on-device transfer the user starts, and Android's own backup is run by the system.
+  Connect is an on-device transfer the user starts, an export goes only where the user saves it, and Android's own backup is run by the system.
 - **Is all of the user data encrypted in transit?** Not applicable, the app has no network access
   (it does not request the INTERNET permission).
 - **Can users request that data be deleted?** Not applicable; entries are deleted in the app and
@@ -127,7 +129,7 @@ The developer receives nothing, so:
 
 Category "Utility, Productivity, Communication, or Other". No violence, sexuality, language,
 controlled substances, gambling or user-generated content shared with others. Photos are taken by
-the user and never leave the device.
+the user and only leave the app in a file the user exports.
 
 ## Decided in the Play Console
 

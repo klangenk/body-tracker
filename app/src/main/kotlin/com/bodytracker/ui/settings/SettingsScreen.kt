@@ -1,7 +1,9 @@
 package com.bodytracker.ui.settings
 
 import android.content.Intent
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -54,6 +56,7 @@ import com.bodytracker.R
 import com.bodytracker.health.HealthConnectSync
 import com.bodytracker.health.HealthConnectSync.Availability
 import com.bodytracker.ui.common.ScreenTitle
+import java.time.LocalDate
 
 private const val PRIVACY_POLICY_URL = "https://klangenk.github.io/body-tracker/privacy.html"
 
@@ -66,6 +69,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val state by viewModel.state.collectAsState()
+    val backupState by viewModel.backupState.collectAsState()
     val available = state.availability == Availability.AVAILABLE
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -141,6 +145,9 @@ fun SettingsScreen(
         }
         Spacer(Modifier.height(16.dp))
 
+        BackupCard(backupState, onExport = viewModel::exportTo, onImport = viewModel::importFrom)
+        Spacer(Modifier.height(16.dp))
+
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
@@ -175,6 +182,67 @@ private fun statusText(state: HealthConnectState): String? = when {
     !state.active -> null
     state.pending == 0 -> stringResource(R.string.health_connect_all_shared)
     else -> pluralStringResource(R.plurals.health_connect_pending, state.pending, state.pending)
+}
+
+private const val ZIP = "application/zip"
+
+@Composable
+private fun BackupCard(state: BackupState, onExport: (Uri) -> Unit, onImport: (Uri) -> Unit) {
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ZIP)) { uri ->
+        uri?.let(onExport)
+    }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let(onImport)
+    }
+    val idle = state != BackupState.Running
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface
+    ) {
+        Column {
+            Column(Modifier.padding(20.dp)) {
+                Text(stringResource(R.string.backup), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(R.string.backup_text),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                backupText(state)?.let {
+                    Spacer(Modifier.height(8.dp))
+                    Text(it, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            BackupRow(stringResource(R.string.backup_export), idle) {
+                exportLauncher.launch("body-tracker-${LocalDate.now()}.zip")
+            }
+            BackupRow(stringResource(R.string.backup_import), idle) { importLauncher.launch(arrayOf(ZIP)) }
+        }
+    }
+}
+
+@Composable
+private fun BackupRow(text: String, enabled: Boolean, onClick: () -> Unit) {
+    HorizontalDivider(Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.outlineVariant)
+    Text(
+        text,
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(20.dp)
+    )
+}
+
+@Composable
+private fun backupText(state: BackupState): String? = when (state) {
+    BackupState.Idle -> null
+    BackupState.Running -> stringResource(R.string.backup_running)
+    BackupState.Exported -> stringResource(R.string.backup_exported)
+    is BackupState.Imported -> pluralStringResource(R.plurals.backup_imported, state.entries, state.entries)
+    BackupState.ExportFailed -> stringResource(R.string.backup_export_failed)
+    BackupState.ImportFailed -> stringResource(R.string.backup_import_failed)
 }
 
 /** Null stands for the language of the system. */
